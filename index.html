@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lune</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================
+   RESET & BASE
+   ============================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --bg: #F5F0EB;
+  --surface: #EDEAE4;
+  --surface-raised: #FDFAF7;
+  --text: #1C1917;
+  --text-secondary: #78716C;
+  --accent: #C4775A;
+  --accent-muted: #E8C4B0;
+  --success: #6B9E7A;
+  --warning: #C4975A;
+  --border: #DDD8D2;
+  --shadow: 0 4px 24px rgba(28,25,23,0.08);
+  --r-card: 20px;
+  --r-btn: 14px;
+  --r-chip: 8px;
+  --r-icon: 12px;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-ui: 'DM Sans', system-ui, sans-serif;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #EDE8E2;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui);
+  color: var(--text);
+}
+
+/* ============================================
+   APP SHELL
+   ============================================ */
+
+.app {
+  position: relative;
+  width: 390px;
+  height: 100vh;
+  max-height: 844px;
+  background: var(--bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 80px rgba(28,25,23,0.2);
+}
+
+@media (max-width: 390px) {
+  .app {
+    width: 100vw;
+    max-height: 100vh;
+    box-shadow: none;
+  }
+}
+
+/* ============================================
+   SCREENS
+   ============================================ */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms cubic-bezier(0.4, 0, 0.2, 1),
+              transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateX(12px);
+}
+
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(0);
+}
+
+.screen.exit-left {
+  opacity: 0;
+  transform: translateX(-12px);
+}
+
+/* ============================================
+   STATUS BAR
+   ============================================ */
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px 0;
+  flex-shrink: 0;
+}
+
+.status-time {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--text);
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-icons svg {
+  fill: var(--text);
+}
+
+/* ============================================
+   SCREEN CONTENT SCROLL AREA
+   ============================================ */
+
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.screen-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================
+   BOTTOM NAVIGATION
+   ============================================ */
+
+.bottom-nav {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 8px 0 max(16px, env(safe-area-inset-bottom));
+}
+
+.nav-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  position: relative;
+  transition: opacity 200ms;
+}
+
+.nav-tab:active {
+  opacity: 0.6;
+}
+
+.nav-tab svg {
+  width: 24px;
+  height: 24px;
+  stroke: var(--text-secondary);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 200ms;
+}
+
+.nav-tab span {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 200ms;
+  font-family: var(--font-ui);
+}
+
+.nav-tab.active svg {
+  stroke: var(--accent);
+}
+
+.nav-tab.active span {
+  color: var(--accent);
+}
+
+.nav-dot {
+  position: absolute;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  background: var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.nav-tab.active .nav-dot {
+  opacity: 1;
+}
+
+/* ============================================
+   ONBOARDING
+   ============================================ */
+
+#screen-onboarding {
+  background: var(--bg);
+  justify-content: space-between;
+}
+
+.onboarding-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px 32px;
+}
+
+.onboarding-illustration {
+  width: 160px;
+  height: 160px;
+  margin-bottom: 48px;
+}
+
+.onboarding-logo {
+  font-family: var(--font-display);
+  font-size: 52px;
+  color: var(--text);
+  letter-spacing: -1px;
+  line-height: 1;
+  margin-bottom: 12px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeUp 600ms 200ms cubic-bezier(0.34, 1.0, 0.64, 1) forwards;
+}
+
+.onboarding-tagline {
+  font-size: 17px;
+  color: var(--text-secondary);
+  font-weight: 400;
+  text-align: center;
+  letter-spacing: 0.1px;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: fadeUp 600ms 400ms cubic-bezier(0.34, 1.0, 0.64, 1) forwards;
+}
+
+.onboarding-footer {
+  padding: 24px 32px max(40px, env(safe-area-inset-bottom));
+  width: 100%;
+}
+
+.onboarding-caption {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 16px;
+  line-height: 1.5;
+  opacity: 0;
+  animation: fadeUp 500ms 900ms ease forwards;
+}
+
+.moon-svg {
+  opacity: 0;
+  animation: fadeScale 700ms 100ms cubic-bezier(0.34, 1.1, 0.64, 1) forwards;
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+
+.btn {
+  width: 100%;
+  height: 52px;
+  border: none;
+  border-radius: var(--r-btn);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 150ms, transform 150ms;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: -0.1px;
+  opacity: 0;
+  animation: fadeUp 500ms 700ms ease forwards;
+}
+
+.btn:active {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.btn-ghost {
+  background: none;
+  color: var(--accent);
+  font-size: 15px;
+}
+
+/* ============================================
+   HOME SCREEN
+   ============================================ */
+
+.home-header {
+  padding: 8px 24px 0;
+}
+
+.home-greeting {
+  font-size: 15px;
+  color: var(--text-secondary);
+  font-weight: 400;
+  margin-bottom: 4px;
+}
+
+.home-balance-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.home-balance {
+  font-family: var(--font-display);
+  font-size: 48px;
+  color: var(--text);
+  letter-spacing: -1.5px;
+  line-height: 1.05;
+}
+
+.mood-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #E8F0E9;
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  margin-bottom: 24px;
+}
+
+.mood-badge-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--success);
+  border-radius: 50%;
+}
+
+/* Quick actions */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 0 24px 24px;
+}
+
+.quick-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: opacity 150ms;
+}
+
+.quick-action:active {
+  opacity: 0.6;
+}
+
+.quick-action-icon {
+  width: 52px;
+  height: 52px;
+  background: var(--surface);
+  border-radius: var(--r-icon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-action-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.quick-action-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* Card strip */
+.card-strip {
+  padding: 0 24px 24px;
+}
+
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 12px;
+}
+
+.bank-card {
+  background: var(--accent);
+  border-radius: 18px;
+  padding: 22px 22px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  aspect-ratio: 85/53;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bank-card::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -20%;
+  width: 200px;
+  height: 200px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  z-index: 1;
+}
+
+.card-brand {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: rgba(255,255,255,0.95);
+  letter-spacing: -0.5px;
+  font-style: italic;
+}
+
+.card-network {
+  display: flex;
+}
+
+.card-network-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+}
+
+.card-network-circle:last-child {
+  margin-left: -8px;
+  background: rgba(255,255,255,0.5);
+}
+
+.card-bottom {
+  position: relative;
+  z-index: 1;
+}
+
+.card-number {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.75);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-meta-row {
+  display: flex;
+  gap: 20px;
+}
+
+.card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.card-meta-label {
+  font-size: 9px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.card-meta-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.9);
+  letter-spacing: 0.3px;
+}
+
+/* Transactions */
+.transactions-section {
+  padding: 0 24px 100px;
+}
+
+.transactions-group-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+  margin-top: 20px;
+}
+
+.transactions-group-label:first-child {
+  margin-top: 0;
+}
+
+.tx-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: opacity 150ms;
+}
+
+.tx-item:last-child {
+  border-bottom: none;
+}
+
+.tx-item:active {
+  opacity: 0.6;
+}
+
+.tx-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.tx-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tx-name {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+.tx-time {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.tx-amount {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tx-amount.positive {
+  color: var(--success);
+}
+
+/* Savings nudge */
+.savings-nudge {
+  margin: 0 24px 24px;
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 16px 20px;
+}
+
+.savings-nudge-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.savings-nudge-amount {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.progress-bar-track {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 800ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================
+   HISTORY SCREEN
+   ============================================ */
+
+.screen-header {
+  padding: 16px 24px 12px;
+  flex-shrink: 0;
+}
+
+.screen-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  margin-bottom: 16px;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.search-bar svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--text-secondary);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.search-bar input {
+  border: none;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+  width: 100%;
+}
+
+.search-bar input::placeholder {
+  color: var(--text-secondary);
+}
+
+.filter-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.filter-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: var(--r-chip);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  font-family: var(--font-ui);
+  transition: background 200ms, color 200ms;
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.chip.active {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* ============================================
+   CARDS SCREEN
+   ============================================ */
+
+.cards-content {
+  padding: 0 24px 100px;
+}
+
+.bank-card-large {
+  background: var(--accent);
+  border-radius: 20px;
+  padding: 26px 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  transition: background 600ms ease;
+}
+
+.bank-card-large::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -15%;
+  width: 220px;
+  height: 220px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.card-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.card-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  background: var(--surface);
+  border-radius: var(--r-icon);
+  cursor: pointer;
+  border: none;
+  transition: opacity 150ms, background 200ms;
+  font-family: var(--font-ui);
+}
+
+.card-action-btn:active {
+  opacity: 0.6;
+}
+
+.card-action-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card-action-btn span {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.spending-section {
+  margin-bottom: 28px;
+}
+
+.spending-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.spending-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.spending-amount {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--text);
+}
+
+.spending-meta {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+/* ============================================
+   SEND SCREEN
+   ============================================ */
+
+.send-content {
+  padding: 0 24px 100px;
+}
+
+.recipients-row {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+  margin-bottom: 28px;
+}
+
+.recipients-row::-webkit-scrollbar {
+  display: none;
+}
+
+.recipient-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity 150ms;
+}
+
+.recipient-item:active {
+  opacity: 0.6;
+}
+
+.recipient-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+  font-family: var(--font-ui);
+  transition: outline 200ms;
+}
+
+.recipient-avatar.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.recipient-name {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 400;
+  text-align: center;
+}
+
+.amount-display {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.amount-currency-label {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+  font-weight: 400;
+}
+
+.amount-number {
+  font-family: var(--font-display);
+  font-size: 64px;
+  color: var(--text);
+  letter-spacing: -2px;
+  line-height: 1;
+  min-height: 64px;
+}
+
+.amount-number.empty {
+  color: var(--border);
+}
+
+.send-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.form-field {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 14px 16px;
+}
+
+.form-field-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+}
+
+.form-field-value {
+  font-size: 15px;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.form-field-value.placeholder {
+  color: var(--text-secondary);
+}
+
+/* Numpad */
+.numpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-bottom: 16px;
+}
+
+.numpad-key {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 12px;
+  border: none;
+  background: none;
+  font-family: var(--font-ui);
+  transition: background 150ms;
+  letter-spacing: -0.5px;
+}
+
+.numpad-key:active {
+  background: var(--surface);
+}
+
+.numpad-key.backspace {
+  font-size: 18px;
+}
+
+/* ============================================
+   PROFILE / GOALS SCREEN
+   ============================================ */
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px 24px;
+}
+
+.profile-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.profile-name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+
+.profile-email {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.goals-section {
+  padding: 0 24px;
+  margin-bottom: 28px;
+}
+
+.goal-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  transition: background 600ms ease;
+}
+
+.goal-card.completed {
+  background: var(--accent);
+}
+
+.goal-card.completed .goal-name {
+  color: rgba(255,255,255,0.95);
+}
+
+.goal-card.completed .goal-amounts {
+  color: rgba(255,255,255,0.65);
+}
+
+.goal-card.completed .progress-bar-fill {
+  background: rgba(255,255,255,0.5);
+}
+
+.goal-card.completed .progress-bar-track {
+  background: rgba(255,255,255,0.2);
+}
+
+.goal-card.completed .goal-badge {
+  background: rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.85);
+}
+
+.goal-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.goal-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  line-height: 1.1;
+}
+
+.goal-badge {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: rgba(0,0,0,0.05);
+  padding: 4px 8px;
+  border-radius: 20px;
+  transition: background 600ms, color 600ms;
+}
+
+.goal-amounts {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  transition: color 600ms;
+}
+
+/* Settings list */
+.settings-section {
+  padding: 0 24px 100px;
+}
+
+.settings-list {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: opacity 150ms;
+}
+
+.settings-item:last-child {
+  border-bottom: none;
+}
+
+.settings-item:active {
+  opacity: 0.6;
+}
+
+.settings-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settings-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-item-label {
+  flex: 1;
+  font-size: 15px;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.settings-arrow {
+  width: 16px;
+  height: 16px;
+  stroke: var(--text-secondary);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeScale {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes staggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-item {
+  opacity: 0;
+  animation: staggerIn 250ms ease forwards;
+}
+
+/* ============================================
+   PREFERS REDUCED MOTION
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ==============================
+       ONBOARDING SCREEN
+       ============================== -->
+  <div class="screen active" id="screen-onboarding">
+    <div class="onboarding-body">
+
+      <svg class="onboarding-illustration moon-svg" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="80" cy="80" r="60" fill="none" stroke="#DDD8D2" stroke-width="1"/>
+        <path d="M80 24 C55 24 34 44 34 80 C34 116 55 136 80 136 C70 120 64 101 64 80 C64 59 70 40 80 24Z" fill="#E8C4B0" opacity="0.6"/>
+        <circle cx="80" cy="80" r="36" fill="none" stroke="#C4775A" stroke-width="1.5" stroke-dasharray="4 6" stroke-linecap="round"/>
+        <circle cx="80" cy="80" r="4" fill="#C4775A" opacity="0.6"/>
+        <circle cx="80" cy="32" r="3" fill="#C4775A" opacity="0.4"/>
+        <circle cx="80" cy="128" r="3" fill="#C4775A" opacity="0.4"/>
+        <circle cx="32" cy="80" r="3" fill="#C4775A" opacity="0.2"/>
+        <circle cx="128" cy="80" r="3" fill="#C4775A" opacity="0.2"/>
+        <ellipse cx="80" cy="80" rx="56" ry="22" fill="none" stroke="#DDD8D2" stroke-width="0.75" transform="rotate(-20 80 80)"/>
+      </svg>
+
+      <div class="onboarding-logo">Lune</div>
+      <div class="onboarding-tagline">Money in rhythm.</div>
+    </div>
+
+    <div class="onboarding-footer">
+      <button class="btn btn-primary" onclick="startApp()">Get started</button>
+      <div class="onboarding-caption">No credit checks. No hidden fees.<br>Open in 2 minutes.</div>
+    </div>
+  </div>
+
+
+  <!-- ==============================
+       HOME SCREEN
+       ============================== -->
+  <div class="screen" id="screen-home">
+    <div class="status-bar">
+      <div class="status-time js-time">9:41</div>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12">
+          <rect x="0" y="4" width="3" height="8" rx="0.75" fill-opacity="0.3"/>
+          <rect x="4.5" y="2.5" width="3" height="9.5" rx="0.75" fill-opacity="0.6"/>
+          <rect x="9" y="0" width="3" height="12" rx="0.75"/>
+          <rect x="13.5" y="0" width="2.5" height="12" rx="0.75"/>
+        </svg>
+        <svg width="16" height="12" viewBox="0 0 16 12">
+          <path d="M8 2.5C10.8 2.5 13.3 3.6 15.1 5.5L16 4.5C13.9 2.3 11.1 1 8 1 4.9 1 2.1 2.3 0 4.5L.9 5.5C2.7 3.6 5.2 2.5 8 2.5Z"/>
+          <path d="M8 5.5C9.8 5.5 11.4 6.2 12.6 7.4L13.5 6.4C12 4.9 10.1 4 8 4 5.9 4 4 4.9 2.5 6.4L3.4 7.4C4.6 6.2 6.2 5.5 8 5.5Z"/>
+          <circle cx="8" cy="10" r="1.5"/>
+        </svg>
+        <svg width="25" height="12" viewBox="0 0 25 12">
+          <rect x="0" y="1" width="21" height="10" rx="2.5" fill="none" stroke="#1C1917" stroke-width="1.2"/>
+          <rect x="22" y="3.5" width="2.5" height="5" rx="1.25"/>
+          <rect x="1.5" y="2.5" width="15" height="7" rx="1.5"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="screen-content">
+      <div class="home-header">
+        <div class="home-greeting">Good morning, Alex</div>
+        <div class="home-balance-row">
+          <div class="home-balance">€4,200.00</div>
+        </div>
+        <div class="mood-badge">
+          <div class="mood-badge-dot"></div>
+          All good
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <div class="quick-action" onclick="navigateTo('send')">
+          <div class="quick-action-icon">
+            <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </div>
+          <span class="quick-action-label">Send</span>
+        </div>
+        <div class="quick-action">
+          <div class="quick-action-icon">
+            <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <span class="quick-action-label">Receive</span>
+        </div>
+        <div class="quick-action">
+          <div class="quick-action-icon">
+            <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          </div>
+          <span class="quick-action-label">Pay</span>
+        </div>
+        <div class="quick-action">
+          <div class="quick-action-icon">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+          <span class="quick-action-label">Top up</span>
+        </div>
+      </div>
+
+      <div class="card-strip">
+        <div class="section-label">My card</div>
+        <div class="bank-card">
+          <div class="card-top">
+            <div class="card-brand">Lune</div>
+            <div class="card-network">
+              <div class="card-network-circle"></div>
+              <div class="card-network-circle"></div>
+            </div>
+          </div>
+          <div class="card-bottom">
+            <div class="card-number">•••• •••• •••• 4821</div>
+            <div class="card-meta-row">
+              <div class="card-meta">
+                <div class="card-meta-label">Valid thru</div>
+                <div class="card-meta-value">09/28</div>
+              </div>
+              <div class="card-meta">
+                <div class="card-meta-label">Cardholder</div>
+                <div class="card-meta-value">Alex Moreau</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="savings-nudge">
+        <div class="savings-nudge-label">Saved this month</div>
+        <div class="savings-nudge-amount">€320 of €500</div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" style="width: 64%"></div>
+        </div>
+      </div>
+
+      <div class="transactions-section">
+        <div class="transactions-group-label" style="margin-top: 28px;">Today</div>
+        <div class="tx-item">
+          <div class="tx-icon">☕</div>
+          <div class="tx-info">
+            <div class="tx-name">Café Léon</div>
+            <div class="tx-time">this morning</div>
+          </div>
+          <div class="tx-amount">−€4.20</div>
+        </div>
+        <div class="tx-item">
+          <div class="tx-icon">🛒</div>
+          <div class="tx-info">
+            <div class="tx-name">Monoprix</div>
+            <div class="tx-time">this morning</div>
+          </div>
+          <div class="tx-amount">−€23.80</div>
+        </div>
+
+        <div class="transactions-group-label">Yesterday</div>
+        <div class="tx-item">
+          <div class="tx-icon">🍽</div>
+          <div class="tx-info">
+            <div class="tx-name">Restaurant Cobra</div>
+            <div class="tx-time">yesterday evening</div>
+          </div>
+          <div class="tx-amount">−€38.50</div>
+        </div>
+        <div class="tx-item">
+          <div class="tx-icon">💸</div>
+          <div class="tx-info">
+            <div class="tx-name">Transfer from Sofia</div>
+            <div class="tx-time">yesterday afternoon</div>
+          </div>
+          <div class="tx-amount positive">+€80.00</div>
+        </div>
+
+        <div class="transactions-group-label">Last week</div>
+        <div class="tx-item">
+          <div class="tx-icon">🚇</div>
+          <div class="tx-info">
+            <div class="tx-name">RATP Monthly Pass</div>
+            <div class="tx-time">last Tuesday</div>
+          </div>
+          <div class="tx-amount">−€86.40</div>
+        </div>
+        <div class="tx-item">
+          <div class="tx-icon">💼</div>
+          <div class="tx-info">
+            <div class="tx-name">Atelier Dupont</div>
+            <div class="tx-time">last Monday</div>
+          </div>
+          <div class="tx-amount positive">+€1,800.00</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-tab active" onclick="navigateTo('home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M9 21V12h6v9"/></svg>
+        <span>Home</span>
+        <div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('history')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>History</span>
+        <div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('cards')">
+        <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span>Cards</span>
+        <div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('send')">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span>Send</span>
+        <div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('profile')">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+        <div class="nav-dot"></div>
+      </button>
+    </nav>
+  </div>
+
+
+  <!-- ==============================
+       HISTORY SCREEN
+       ============================== -->
+  <div class="screen" id="screen-history">
+    <div class="screen-header">
+      <div class="screen-title">History</div>
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search transactions…">
+      </div>
+      <div class="filter-chips">
+        <button class="chip active" onclick="setFilter(this)">All</button>
+        <button class="chip" onclick="setFilter(this)">Income</button>
+        <button class="chip" onclick="setFilter(this)">Expenses</button>
+        <button class="chip" onclick="setFilter(this)">Savings</button>
+      </div>
+    </div>
+
+    <div class="screen-content">
+      <div class="transactions-section" style="padding-top: 8px;">
+        <div class="transactions-group-label stagger-item" style="animation-delay:0ms">Today</div>
+        <div class="tx-item stagger-item" style="animation-delay:30ms">
+          <div class="tx-icon">☕</div>
+          <div class="tx-info"><div class="tx-name">Café Léon</div><div class="tx-time">this morning · 8:14</div></div>
+          <div class="tx-amount">−€4.20</div>
+        </div>
+        <div class="tx-item stagger-item" style="animation-delay:60ms">
+          <div class="tx-icon">🛒</div>
+          <div class="tx-info"><div class="tx-name">Monoprix</div><div class="tx-time">this morning · 9:42</div></div>
+          <div class="tx-amount">−€23.80</div>
+        </div>
+
+        <div class="transactions-group-label stagger-item" style="animation-delay:90ms">Yesterday</div>
+        <div class="tx-item stagger-item" style="animation-delay:120ms">
+          <div class="tx-icon">🍽</div>
+          <div class="tx-info"><div class="tx-name">Restaurant Cobra</div><div class="tx-time">yesterday evening · 20:30</div></div>
+          <div class="tx-amount">−€38.50</div>
+        </div>
+        <div class="tx-item stagger-item" style="animation-delay:150ms">
+          <div class="tx-icon">💸</div>
+          <div class="tx-info"><div class="tx-name">Transfer from Sofia</div><div class="tx-time">yesterday afternoon · 15:07</div></div>
+          <div class="tx-amount positive">+€80.00</div>
+        </div>
+        <div class="tx-item stagger-item" style="animation-delay:180ms">
+          <div class="tx-icon">🎧</div>
+          <div class="tx-info"><div class="tx-name">Spotify</div><div class="tx-time">yesterday morning · 10:01</div></div>
+          <div class="tx-amount">−€9.99</div>
+        </div>
+
+        <div class="transactions-group-label stagger-item" style="animation-delay:210ms">Last week</div>
+        <div class="tx-item stagger-item" style="animation-delay:240ms">
+          <div class="tx-icon">🚇</div>
+          <div class="tx-info"><div class="tx-name">RATP Monthly Pass</div><div class="tx-time">last Tuesday · 7:55</div></div>
+          <div class="tx-amount">−€86.40</div>
+        </div>
+        <div class="tx-item stagger-item" style="animation-delay:270ms">
+          <div class="tx-icon">💼</div>
+          <div class="tx-info"><div class="tx-name">Atelier Dupont</div><div class="tx-time">last Monday · 11:20</div></div>
+          <div class="tx-amount positive">+€1,800.00</div>
+        </div>
+        <div class="tx-item stagger-item" style="animation-delay:300ms">
+          <div class="tx-icon">📱</div>
+          <div class="tx-info"><div class="tx-name">Free Mobile</div><div class="tx-time">last Monday · 9:00</div></div>
+          <div class="tx-amount">−€19.99</div>
+        </div>
+        <div class="tx-item stagger-item" style="animation-delay:330ms">
+          <div class="tx-icon">🏃</div>
+          <div class="tx-info"><div class="tx-name">Basic-Fit</div><div class="tx-time">last Saturday</div></div>
+          <div class="tx-amount">−€24.99</div>
+        </div>
+
+        <div class="transactions-group-label stagger-item" style="animation-delay:360ms">Earlier in May</div>
+        <div class="tx-item stagger-item" style="animation-delay:390ms">
+          <div class="tx-icon">🏠</div>
+          <div class="tx-info"><div class="tx-name">Rent — Studio Oberkampf</div><div class="tx-time">May 1st</div></div>
+          <div class="tx-amount">−€980.00</div>
+        </div>
+        <div class="tx-item stagger-item" style="animation-delay:420ms">
+          <div class="tx-icon">💼</div>
+          <div class="tx-info"><div class="tx-name">Maison Blanc</div><div class="tx-time">May 2nd · 16:44</div></div>
+          <div class="tx-amount positive">+€2,400.00</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-tab" onclick="navigateTo('home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M9 21V12h6v9"/></svg>
+        <span>Home</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab active" onclick="navigateTo('history')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>History</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('cards')">
+        <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span>Cards</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('send')">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span>Send</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('profile')">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span><div class="nav-dot"></div>
+      </button>
+    </nav>
+  </div>
+
+
+  <!-- ==============================
+       CARDS SCREEN
+       ============================== -->
+  <div class="screen" id="screen-cards">
+    <div class="status-bar">
+      <div class="status-time js-time">9:41</div>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12">
+          <rect x="9" y="0" width="3" height="12" rx="0.75"/>
+          <rect x="13.5" y="0" width="2.5" height="12" rx="0.75"/>
+          <rect x="4.5" y="2.5" width="3" height="9.5" rx="0.75" fill-opacity="0.6"/>
+          <rect x="0" y="4" width="3" height="8" rx="0.75" fill-opacity="0.3"/>
+        </svg>
+      </div>
+    </div>
+    <div class="screen-header" style="padding-top: 8px;">
+      <div class="screen-title">Cards</div>
+    </div>
+
+    <div class="screen-content">
+      <div class="cards-content">
+
+        <div class="bank-card-large" id="main-card">
+          <div class="card-top">
+            <div class="card-brand">Lune</div>
+            <div class="card-network">
+              <div class="card-network-circle"></div>
+              <div class="card-network-circle"></div>
+            </div>
+          </div>
+          <div style="height: 36px;"></div>
+          <div class="card-bottom">
+            <div class="card-number" style="font-size: 15px; letter-spacing: 3px; margin-bottom: 14px;">•••• •••• •••• 4821</div>
+            <div class="card-meta-row">
+              <div class="card-meta">
+                <div class="card-meta-label">Valid thru</div>
+                <div class="card-meta-value">09/28</div>
+              </div>
+              <div class="card-meta">
+                <div class="card-meta-label">Cardholder</div>
+                <div class="card-meta-value">Alex Moreau</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions-grid">
+          <button class="card-action-btn" id="freeze-btn" onclick="toggleFreeze()">
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+            <span>Freeze</span>
+          </button>
+          <button class="card-action-btn">
+            <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>Limits</span>
+          </button>
+          <button class="card-action-btn">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Details</span>
+          </button>
+          <button class="card-action-btn">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            <span>Block</span>
+          </button>
+        </div>
+
+        <div class="spending-section">
+          <div class="spending-header">
+            <div class="spending-title">Spending this month</div>
+            <div class="spending-amount">€1,247</div>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" style="width: 62%"></div>
+          </div>
+          <div class="spending-meta">62% of €2,000 monthly limit</div>
+        </div>
+
+        <div>
+          <div class="section-label">Recent card activity</div>
+          <div class="tx-item">
+            <div class="tx-icon">☕</div>
+            <div class="tx-info"><div class="tx-name">Café Léon</div><div class="tx-time">this morning</div></div>
+            <div class="tx-amount">−€4.20</div>
+          </div>
+          <div class="tx-item">
+            <div class="tx-icon">🛒</div>
+            <div class="tx-info"><div class="tx-name">Monoprix</div><div class="tx-time">this morning</div></div>
+            <div class="tx-amount">−€23.80</div>
+          </div>
+          <div class="tx-item">
+            <div class="tx-icon">🍽</div>
+            <div class="tx-info"><div class="tx-name">Restaurant Cobra</div><div class="tx-time">yesterday evening</div></div>
+            <div class="tx-amount">−€38.50</div>
+          </div>
+          <div class="tx-item">
+            <div class="tx-icon">🎧</div>
+            <div class="tx-info"><div class="tx-name">Spotify</div><div class="tx-time">yesterday morning</div></div>
+            <div class="tx-amount">−€9.99</div>
+          </div>
+          <div class="tx-item">
+            <div class="tx-icon">🚇</div>
+            <div class="tx-info"><div class="tx-name">RATP Monthly Pass</div><div class="tx-time">last Tuesday</div></div>
+            <div class="tx-amount">−€86.40</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-tab" onclick="navigateTo('home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M9 21V12h6v9"/></svg>
+        <span>Home</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('history')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>History</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab active" onclick="navigateTo('cards')">
+        <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span>Cards</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('send')">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span>Send</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('profile')">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span><div class="nav-dot"></div>
+      </button>
+    </nav>
+  </div>
+
+
+  <!-- ==============================
+       SEND SCREEN
+       ============================== -->
+  <div class="screen" id="screen-send">
+    <div class="status-bar">
+      <div class="status-time js-time">9:41</div>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12">
+          <rect x="9" y="0" width="3" height="12" rx="0.75"/>
+          <rect x="13.5" y="0" width="2.5" height="12" rx="0.75"/>
+          <rect x="4.5" y="2.5" width="3" height="9.5" rx="0.75" fill-opacity="0.6"/>
+        </svg>
+      </div>
+    </div>
+    <div class="screen-header" style="padding-top: 8px;">
+      <div class="screen-title">Send</div>
+    </div>
+
+    <div class="screen-content">
+      <div class="send-content">
+
+        <div>
+          <div class="section-label" style="margin-bottom: 12px;">Recent</div>
+          <div class="recipients-row">
+            <div class="recipient-item" onclick="selectRecipient(this, 'Sofia')">
+              <div class="recipient-avatar" style="background: #8BAF8E;">SO</div>
+              <div class="recipient-name">Sofia</div>
+            </div>
+            <div class="recipient-item" onclick="selectRecipient(this, 'Marcus')">
+              <div class="recipient-avatar" style="background: #C4775A;">MA</div>
+              <div class="recipient-name">Marcus</div>
+            </div>
+            <div class="recipient-item" onclick="selectRecipient(this, 'Léa')">
+              <div class="recipient-avatar" style="background: #C4975A;">LE</div>
+              <div class="recipient-name">Léa</div>
+            </div>
+            <div class="recipient-item" onclick="selectRecipient(this, 'Yuki')">
+              <div class="recipient-avatar" style="background: #78716C;">YU</div>
+              <div class="recipient-name">Yuki</div>
+            </div>
+            <div class="recipient-item" onclick="selectRecipient(this, 'Tom')">
+              <div class="recipient-avatar" style="background: #6B9E7A;">TO</div>
+              <div class="recipient-name">Tom</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="amount-display">
+          <div class="amount-currency-label">Amount in euros</div>
+          <div class="amount-number empty" id="send-amount-display">0</div>
+        </div>
+
+        <div class="send-form">
+          <div class="form-field">
+            <div class="form-field-label">To</div>
+            <div class="form-field-value placeholder" id="to-field">Select recipient above</div>
+          </div>
+          <div class="form-field">
+            <div class="form-field-label">Note</div>
+            <div class="form-field-value placeholder">Add a note...</div>
+          </div>
+        </div>
+
+        <div class="numpad">
+          <button class="numpad-key" onclick="numpadInput('1')">1</button>
+          <button class="numpad-key" onclick="numpadInput('2')">2</button>
+          <button class="numpad-key" onclick="numpadInput('3')">3</button>
+          <button class="numpad-key" onclick="numpadInput('4')">4</button>
+          <button class="numpad-key" onclick="numpadInput('5')">5</button>
+          <button class="numpad-key" onclick="numpadInput('6')">6</button>
+          <button class="numpad-key" onclick="numpadInput('7')">7</button>
+          <button class="numpad-key" onclick="numpadInput('8')">8</button>
+          <button class="numpad-key" onclick="numpadInput('9')">9</button>
+          <button class="numpad-key" onclick="numpadInput('.')">.</button>
+          <button class="numpad-key" onclick="numpadInput('0')">0</button>
+          <button class="numpad-key backspace" onclick="numpadBackspace()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/>
+              <line x1="18" y1="9" x2="12" y2="15"/>
+              <line x1="12" y1="9" x2="18" y2="15"/>
+            </svg>
+          </button>
+        </div>
+
+        <button class="btn btn-primary" id="send-btn"
+          style="animation: none; opacity: 0.4;"
+          onclick="confirmSend()">
+          Send €<span id="btn-amount">0.00</span>
+        </button>
+
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-tab" onclick="navigateTo('home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M9 21V12h6v9"/></svg>
+        <span>Home</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('history')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>History</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('cards')">
+        <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span>Cards</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab active" onclick="navigateTo('send')">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span>Send</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('profile')">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span><div class="nav-dot"></div>
+      </button>
+    </nav>
+  </div>
+
+
+  <!-- ==============================
+       PROFILE / GOALS SCREEN
+       ============================== -->
+  <div class="screen" id="screen-profile">
+    <div class="status-bar">
+      <div class="status-time js-time">9:41</div>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12">
+          <rect x="9" y="0" width="3" height="12" rx="0.75"/>
+          <rect x="13.5" y="0" width="2.5" height="12" rx="0.75"/>
+          <rect x="4.5" y="2.5" width="3" height="9.5" rx="0.75" fill-opacity="0.6"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="screen-content">
+
+      <div class="profile-header">
+        <div class="profile-avatar">A</div>
+        <div>
+          <div class="profile-name">Alex Moreau</div>
+          <div class="profile-email">alex.moreau@gmail.com</div>
+        </div>
+      </div>
+
+      <div class="goals-section">
+        <div class="section-label" style="padding: 0; margin-bottom: 16px;">Savings goals</div>
+
+        <div class="goal-card">
+          <div class="goal-header-row">
+            <div class="goal-name">Vacation in Japan</div>
+            <div class="goal-badge">68%</div>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" style="width: 68%"></div>
+          </div>
+          <div class="goal-amounts">
+            <span>€2,720 saved</span>
+            <span>of €4,000 · until July</span>
+          </div>
+        </div>
+
+        <div class="goal-card">
+          <div class="goal-header-row">
+            <div class="goal-name">Emergency Fund</div>
+            <div class="goal-badge">34%</div>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" style="width: 34%"></div>
+          </div>
+          <div class="goal-amounts">
+            <span>€1,700 saved</span>
+            <span>of €5,000 · ongoing</span>
+          </div>
+        </div>
+
+        <div class="goal-card completed">
+          <div class="goal-header-row">
+            <div class="goal-name">MacBook Pro</div>
+            <div class="goal-badge">Done</div>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" style="width: 100%"></div>
+          </div>
+          <div class="goal-amounts">
+            <span>€2,499 · completed</span>
+            <span>April 28th</span>
+          </div>
+        </div>
+
+        <button class="btn btn-ghost" style="animation:none;opacity:1;height:44px;margin-top:4px;justify-content:flex-start;padding-left:0;">
+          + New goal
+        </button>
+      </div>
+
+      <div class="settings-section">
+        <div class="section-label" style="padding: 0; margin-bottom: 12px;">Settings</div>
+        <div class="settings-list">
+          <div class="settings-item">
+            <div class="settings-icon">
+              <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            </div>
+            <div class="settings-item-label">Notifications</div>
+            <svg class="settings-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="settings-item">
+            <div class="settings-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            </div>
+            <div class="settings-item-label">Security</div>
+            <svg class="settings-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="settings-item">
+            <div class="settings-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </div>
+            <div class="settings-item-label">Appearance</div>
+            <svg class="settings-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="settings-item">
+            <div class="settings-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="settings-item-label">Help & Support</div>
+            <svg class="settings-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-tab" onclick="navigateTo('home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M9 21V12h6v9"/></svg>
+        <span>Home</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('history')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>History</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('cards')">
+        <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span>Cards</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab" onclick="navigateTo('send')">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span>Send</span><div class="nav-dot"></div>
+      </button>
+      <button class="nav-tab active" onclick="navigateTo('profile')">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span><div class="nav-dot"></div>
+      </button>
+    </nav>
+  </div>
+
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div id="success-overlay" style="
+  position:fixed;inset:0;
+  background:rgba(245,240,235,0.96);
+  display:none;
+  align-items:center;justify-content:center;
+  flex-direction:column;gap:16px;
+  z-index:9999;
+  font-family:var(--font-ui);
+">
+  <div id="success-circle" style="
+    width:72px;height:72px;
+    border-radius:50%;
+    background:var(--success);
+    display:flex;align-items:center;justify-content:center;
+    transform:scale(0);
+    transition:transform 400ms cubic-bezier(0.34,1.56,0.64,1);
+  ">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  </div>
+  <div id="success-label" style="font-family:var(--font-display);font-size:24px;color:var(--text);letter-spacing:-0.3px;opacity:0;transition:opacity 300ms 300ms;">
+    Sent successfully
+  </div>
+  <div id="success-sub" style="font-size:14px;color:var(--text-secondary);opacity:0;transition:opacity 300ms 400ms;">
+    —
+  </div>
+</div>
+
+<script>
+
+// ============================================
+// STATE
+// ============================================
+
+let currentScreen = 'onboarding';
+let sendAmountStr = '';
+let sendRecipient = '';
+let cardFrozen = false;
+
+// ============================================
+// NAVIGATION
+// ============================================
+
+function navigateTo(screenId) {
+  if (currentScreen === screenId) return;
+
+  const prev = document.getElementById('screen-' + currentScreen);
+  const next = document.getElementById('screen-' + screenId);
+
+  if (prev) {
+    prev.classList.remove('active');
+    prev.classList.add('exit-left');
+    setTimeout(function() {
+      if (prev) prev.classList.remove('exit-left');
+    }, 280);
+  }
+
+  if (next) {
+    next.classList.add('active');
+    const content = next.querySelector('.screen-content');
+    if (content) content.scrollTop = 0;
+  }
+
+  currentScreen = screenId;
+}
+
+function startApp() {
+  sessionStorage.setItem('lune_onboarded', '1');
+  const onboarding = document.getElementById('screen-onboarding');
+  onboarding.classList.remove('active');
+  onboarding.classList.add('exit-left');
+  setTimeout(function() {
+    onboarding.classList.remove('exit-left');
+    onboarding.style.display = 'none';
+  }, 300);
+  const home = document.getElementById('screen-home');
+  home.classList.add('active');
+  currentScreen = 'home';
+  updateTime();
+}
+
+// ============================================
+// FILTER CHIPS
+// ============================================
+
+function setFilter(el) {
+  const chips = el.closest('.filter-chips').querySelectorAll('.chip');
+  chips.forEach(function(c) { c.classList.remove('active'); });
+  el.classList.add('active');
+}
+
+// ============================================
+// SEND — NUMPAD
+// ============================================
+
+function numpadInput(char) {
+  if (char === '.' && sendAmountStr.includes('.')) return;
+  if (char !== '.' && sendAmountStr.includes('.')) {
+    const decimals = sendAmountStr.split('.')[1];
+    if (decimals && decimals.length >= 2) return;
+  }
+  if (sendAmountStr === '0' && char !== '.') {
+    sendAmountStr = char;
+  } else if (sendAmountStr.length === 0 && char === '.') {
+    sendAmountStr = '0.';
+  } else {
+    sendAmountStr += char;
+  }
+  updateSendDisplay();
+}
+
+function numpadBackspace() {
+  if (sendAmountStr.length > 0) {
+    sendAmountStr = sendAmountStr.slice(0, -1);
+  }
+  updateSendDisplay();
+}
+
+function updateSendDisplay() {
+  const display = document.getElementById('send-amount-display');
+  const btnAmount = document.getElementById('btn-amount');
+  const sendBtn = document.getElementById('send-btn');
+
+  const val = sendAmountStr;
+  const num = parseFloat(val);
+
+  if (!val || isNaN(num) || num === 0) {
+    display.textContent = val || '0';
+    display.classList.add('empty');
+    btnAmount.textContent = '0.00';
+    sendBtn.style.opacity = '0.4';
+  } else {
+    display.textContent = val;
+    display.classList.remove('empty');
+    btnAmount.textContent = num.toFixed(2);
+    sendBtn.style.opacity = (sendRecipient ? '1' : '0.4');
+  }
+}
+
+function selectRecipient(el, name) {
+  // Clear previous selection
+  document.querySelectorAll('.recipient-avatar').forEach(function(a) {
+    a.classList.remove('selected');
+  });
+  el.querySelector('.recipient-avatar').classList.add('selected');
+
+  sendRecipient = name;
+  const toField = document.getElementById('to-field');
+  toField.textContent = name;
+  toField.classList.remove('placeholder');
+
+  const sendBtn = document.getElementById('send-btn');
+  const num = parseFloat(sendAmountStr);
+  if (num && num > 0) {
+    sendBtn.style.opacity = '1';
+  }
+}
+
+function confirmSend() {
+  const amount = parseFloat(sendAmountStr);
+  if (!sendRecipient || !amount || amount <= 0) return;
+
+  const overlay = document.getElementById('success-overlay');
+  const circle = document.getElementById('success-circle');
+  const label = document.getElementById('success-label');
+  const sub = document.getElementById('success-sub');
+
+  sub.textContent = 'To ' + sendRecipient + ' · €' + amount.toFixed(2);
+  overlay.style.display = 'flex';
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      circle.style.transform = 'scale(1)';
+      label.style.opacity = '1';
+      sub.style.opacity = '1';
+    });
+  });
+
+  setTimeout(function() {
+    circle.style.transform = 'scale(0)';
+    label.style.opacity = '0';
+    sub.style.opacity = '0';
+    setTimeout(function() {
+      overlay.style.display = 'none';
+      // Reset state
+      sendAmountStr = '';
+      sendRecipient = '';
+      updateSendDisplay();
+      document.querySelectorAll('.recipient-avatar').forEach(function(a) {
+        a.classList.remove('selected');
+      });
+      const toField = document.getElementById('to-field');
+      toField.textContent = 'Select recipient above';
+      toField.classList.add('placeholder');
+      navigateTo('home');
+    }, 300);
+  }, 2200);
+}
+
+// ============================================
+// CARDS — FREEZE
+// ============================================
+
+function toggleFreeze() {
+  cardFrozen = !cardFrozen;
+  const card = document.getElementById('main-card');
+  const btn = document.getElementById('freeze-btn');
+
+  if (cardFrozen) {
+    card.style.background = '#C5C0BB';
+    btn.querySelector('span').textContent = 'Unfreeze';
+    btn.style.background = '#E8DDD6';
+  } else {
+    card.style.background = 'var(--accent)';
+    btn.querySelector('span').textContent = 'Freeze';
+    btn.style.background = '';
+  }
+}
+
+// ============================================
+// CLOCK
+// ============================================
+
+function updateTime() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2, '0');
+  const m = now.getMinutes().toString().padStart(2, '0');
+  const timeStr = h + ':' + m;
+  document.querySelectorAll('.js-time').forEach(function(el) {
+    el.textContent = timeStr;
+  });
+}
+
+updateTime();
+setInterval(updateTime, 30000);
+
+// ============================================
+// INIT — skip onboarding if already seen
+// ============================================
+
+if (sessionStorage.getItem('lune_onboarded')) {
+  var onb = document.getElementById('screen-onboarding');
+  onb.style.display = 'none';
+  onb.classList.remove('active');
+  var home = document.getElementById('screen-home');
+  home.classList.add('active');
+  currentScreen = 'home';
+}
+
+</script>
+</body>
+</html>
